@@ -843,6 +843,7 @@ import {
   cursorSize,
   cursorToolOf,
   drawsPenHoverCursor,
+  hoverFollowsPress,
 } from "./pen-cursor";
 import { PenHoverCursor } from "./pen-hover-cursor";
 import { type Span, toastSide } from "./toast-side";
@@ -3231,9 +3232,7 @@ export class InkSurface {
         }),
     );
     this.scrollEl = this.stageEl.createDiv({ cls: "goodobsidian-scroll" });
-    if (drawsPenHoverCursor(Platform)) {
-      this.penHover = new PenHoverCursor(this.surfaceEl, this.scrollEl, !Platform.isIosApp);
-    }
+    this.setPenHover(drawsPenHoverCursor(Platform));
     // A first Zoom box drag is UI, not a stroke: in Stylus-only mode, where
     // fingers do nothing on the page, a catcher over it lets a finger draw it
     // too. It is shown only then, with the Magnifier in hand and no target
@@ -5883,11 +5882,31 @@ export class InkSurface {
    * (FineNotes#27), the small crosshair (FineNotes#25) or the arrow. The
    * view passes the arrow on a tablet.
    */
-  setPenCursor(style: PenCursorStyle): void {
+  /**
+   * The pen's cursor over the page, and whether the page draws it under a
+   * hovering pen itself (`drawsPenHoverCursor`; on Android a setting).
+   */
+  setPenCursor(style: PenCursorStyle, drawHover = this.penHover !== null): void {
+    this.setPenHover(drawHover);
     this.penCursor = style;
     this.inkCursorKey = "";
     this.surfaceEl.removeClass("is-drawing");
     this.syncPenCursor();
+  }
+
+  /** Draw the cursor under a hovering pen on the page, or leave it to the system. */
+  private setPenHover(on: boolean): void {
+    if (on === (this.penHover !== null)) return;
+    if (on) {
+      this.penHover = new PenHoverCursor(
+        this.surfaceEl,
+        this.scrollEl,
+        hoverFollowsPress(Platform),
+      );
+    } else {
+      this.penHover?.destroy();
+      this.penHover = null;
+    }
   }
 
   /** The pen's colour, width or type changed in the toolbar: the ink cursor follows. */
@@ -5940,7 +5959,7 @@ export class InkSurface {
     if (key === this.inkCursorKey) return;
     this.inkCursorKey = key;
     const down = cursorFor(tool, shown, width, { ...look, drawing: true });
-    const air = { ...look, hovering: Platform.isIosApp };
+    const air = { ...look, hovering: Platform.isMobile };
     this.penHover?.setImage(cursorFor(tool, shown, width, air), down);
     this.surfaceEl.setCssProps({
       "--goodobsidian-pen-cursor": cursorCss(cursorFor(tool, shown, width, look), "crosshair"),

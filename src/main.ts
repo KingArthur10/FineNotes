@@ -94,6 +94,7 @@ import {
   shownPaperTheme,
   storeHandwritingReader,
   storePenPreferences,
+  changesPenCursor,
   switchLlmVendor,
   switchTranscribeVendor,
 } from "./settings-data";
@@ -2640,8 +2641,7 @@ export default class GoodObsidianPlugin extends Plugin {
     storePenPreferences(this.settings, patch);
     for (const view of this.openNotebooks()) {
       view.syncPenPreferences();
-      // The highlighter's cursor shows its tip.
-      if (patch.cursor || patch.highlighterTip) view.setPenCursor(this.settings.penCursor);
+      if (changesPenCursor(patch)) view.setPenCursor(this.settings.penCursor);
       // Opacity is how highlights already on the page are drawn too.
       if (this.settings.highlighterAlpha !== alpha) view.setHighlighterAlpha();
     }

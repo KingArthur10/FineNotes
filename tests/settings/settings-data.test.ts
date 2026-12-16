@@ -27,6 +27,7 @@ import {
   highlighterAlphaOf,
   highlighterTipOf,
   penPreferencesOf,
+  changesPenCursor,
   paperWidthFrom,
   parseColorList,
   returnToPenOf,
@@ -238,6 +239,7 @@ const FRESH_INSTALL = {
   barrelButton: "erase",
   stylusButtonClick: "pen-menu",
   penCursor: "ink",
+  penHoverCursor: false,
   straightHighlighter: true,
   highlighterSnapText: true,
   onlyStylusMode: false,
@@ -431,6 +433,7 @@ const USED_VAULT = {
   barrelButton: "pan",
   stylusButtonClick: "none",
   penCursor: "crosshair",
+  penHoverCursor: false,
   straightHighlighter: false,
   highlighterSnapText: false,
   onlyStylusMode: true,
@@ -795,6 +798,7 @@ describe("choices that set two switches", () => {
       straightHighlighter: true,
       highlighterSnapText: true,
       cursor: "ink",
+      hoverCursor: null,
     });
     storePenPreferences(settings, { tuckOnWrite: "until-lift" });
     expect(penPreferencesOf(settings)).toEqual({
@@ -807,6 +811,7 @@ describe("choices that set two switches", () => {
       straightHighlighter: true,
       highlighterSnapText: true,
       cursor: "ink",
+      hoverCursor: null,
     });
     storePenPreferences(settings, { cursor: "crosshair" });
     expect(settings.penCursor).toBe("crosshair");
@@ -815,6 +820,19 @@ describe("choices that set two switches", () => {
     expect(
       penPreferencesOf(settings, { isLinux: false, isMobile: true, isIosApp: true }).cursor,
     ).toBe("crosshair");
+    // Android offers its own switch; on, the page draws the cursor and the row comes back.
+    const android = { isLinux: true, isMobile: true, isAndroidApp: true };
+    expect(penPreferencesOf(settings, android)).toMatchObject({ cursor: null, hoverCursor: false });
+    storePenPreferences(settings, { hoverCursor: true });
+    expect(settings.penHoverCursor).toBe(true);
+    expect(penPreferencesOf(settings, android)).toMatchObject({
+      cursor: "crosshair",
+      hoverCursor: true,
+    });
+    expect(changesPenCursor({ hoverCursor: false })).toBe(true);
+    expect(changesPenCursor({ tuckOnWrite: "off" })).toBe(false);
+    storePenPreferences(settings, { hoverCursor: false });
+    expect(settings.penHoverCursor).toBe(false);
     storePenPreferences(settings, { snapMode: "disabled", snapCurve: 30, returnToPen: "both" });
     expect([settings.snapMode, settings.drawAndHold]).toEqual(["disabled", false]);
     expect(settings.snapCurvatureThreshold).toBe(30);
@@ -831,6 +849,7 @@ describe("choices that set two switches", () => {
       straightHighlighter: true,
       highlighterSnapText: true,
       cursor: "crosshair",
+      hoverCursor: null,
     });
     storePenPreferences(settings, { tuckOnWrite: "until-tap" });
     expect(settings.tuckPenOptionsOnWrite).toBe("until-tap");

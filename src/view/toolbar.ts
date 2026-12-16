@@ -60,6 +60,7 @@
 
 import { penGlyph } from "./pen-glyph-svg";
 import { PEN_CURSOR_STYLES, type PenCursorStyle, drawsPenHoverCursor } from "./pen-cursor";
+import { hoverCursorRow } from "./pen-hover-row";
 import { rulerGlyph } from "./ruler-glyphs";
 import {
   DEFAULT_RULER_SNAP,
@@ -6944,6 +6945,7 @@ export class Toolbar {
       this.renderHighlighterLook(body, prefs, save);
     }
     body.createDiv({ cls: "goodobsidian-popover-divider" });
+    hoverCursorRow(body, prefs.hoverCursor, save, () => this.renderPenSettings(body, back));
     if (prefs.cursor) {
       const names = PEN_CURSOR_STYLES.map((id): [PenCursorStyle, string] => [
         id,
@@ -6957,7 +6959,7 @@ export class Toolbar {
         (cursor) => save({ cursor }),
       );
       // The dot the page draws under a hovering pen (the iPad, Linux) is new: marked Beta.
-      if (drawsPenHoverCursor(Platform)) {
+      if (drawsPenHoverCursor(Platform, prefs.hoverCursor === true)) {
         const label = row.querySelector<HTMLElement>(".goodobsidian-popover-label");
         label?.createSpan({ cls: "goodobsidian-beta-tag", text: t("notebooks.importModal.beta") });
       }

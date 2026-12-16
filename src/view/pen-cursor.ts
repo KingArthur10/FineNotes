@@ -144,6 +144,7 @@ export interface CursorPlatform {
   isLinux: boolean;
   isMobile: boolean;
   isIosApp?: boolean;
+  isAndroidApp?: boolean;
 }
 
 /**
@@ -153,10 +154,26 @@ export interface CursorPlatform {
  * ink dot. On the iPad an Apple Pencil that can hover (iPad Pro M2 and
  * later, Pencil 2 or Pro) shows nothing at all, though WebKit sends its
  * hover as pointer events (discussion #353). On Windows and macOS the CSS
- * cursor reaches the pen; on Android the system draws its own hover dot.
+ * cursor reaches the pen. On Android the system may draw its own hover dot,
+ * but many e-ink readers (Boox, Viwoods) never do for their EMR pens: there
+ * the page draws it only where `androidHover` (Pen settings, "Draw the cursor
+ * under a hovering pen") asks for it.
  */
-export function drawsPenHoverCursor(platform: CursorPlatform): boolean {
-  return (platform.isLinux && !platform.isMobile) || platform.isIosApp === true;
+export function drawsPenHoverCursor(platform: CursorPlatform, androidHover = false): boolean {
+  return (
+    (platform.isLinux && !platform.isMobile) ||
+    platform.isIosApp === true ||
+    (platform.isAndroidApp === true && androidHover)
+  );
+}
+
+/**
+ * Whether the drawn cursor stays under a writing pen, as the 2 px dot. Only
+ * on a computer: on a tablet the nib itself is on the glass (the iPad), and
+ * on an e-ink panel a dot following the stroke is one more thing to redraw.
+ */
+export function hoverFollowsPress(platform: CursorPlatform): boolean {
+  return !platform.isMobile;
 }
 
 /**
@@ -164,8 +181,27 @@ export function drawsPenHoverCursor(platform: CursorPlatform): boolean {
  * (a computer, or a pen hovering where the page draws it); else the arrow,
  * which on a phone or tablet means nothing is drawn.
  */
-export function penCursorStyleFor(stored: unknown, platform: CursorPlatform): PenCursorStyle {
-  return platform.isMobile && !drawsPenHoverCursor(platform) ? "arrow" : penCursorStyleOf(stored);
+export function penCursorStyleFor(
+  stored: unknown,
+  platform: CursorPlatform,
+  androidHover = false,
+): PenCursorStyle {
+  return platform.isMobile && !drawsPenHoverCursor(platform, androidHover)
+    ? "arrow"
+    : penCursorStyleOf(stored);
+}
+
+/**
+ * What the page wears for the stored cursor setting: its style, and whether
+ * it draws the cursor under a hovering pen itself (on Android, `androidHover`).
+ */
+export function pagePenCursor(
+  stored: unknown,
+  platform: CursorPlatform,
+  androidHover: unknown,
+): [PenCursorStyle, boolean] {
+  const on = androidHover === true;
+  return [penCursorStyleFor(stored, platform, on), drawsPenHoverCursor(platform, on)];
 }
 
 /**

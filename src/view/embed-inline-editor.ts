@@ -519,7 +519,11 @@ export class EmbedInlineEditor implements InlineEditorHandle {
         onPenInks: (inks) => plugin.savePenInks(inks),
         onPenStabilization: (all) => plugin.savePenStabilization(all),
         // A block's surface wears no pen cursor, so its pen settings offer none.
-        penPreferences: () => ({ ...penPreferencesOf(plugin.settings, Platform), cursor: null }),
+        penPreferences: () => ({
+          ...penPreferencesOf(plugin.settings, Platform),
+          cursor: null,
+          hoverCursor: null,
+        }),
         onPenPreferences: (patch) => plugin.savePenPreferences(patch),
         onWidthPresets: (presets) => plugin.saveWidthPresets(presets),
         onEraserPresets: (presets) => plugin.saveEraserPresets(presets),

@@ -564,6 +564,12 @@ export interface GoodObsidianSettings {
    */
   penCursor: PenCursorStyle;
   /**
+   * On Android, the page draws the pen's cursor under a hovering pen itself
+   * (`drawsPenHoverCursor`), for the e-ink readers whose system shows none.
+   * Off at first: the system's own dot, where it draws one, stays.
+   */
+  penHoverCursor: boolean;
+  /**
    * Highlighter strokes are drawn as straight runs that bend only where the
    * pen turned, as GoodNotes draws them (`ink/straighten.ts`).
    */
@@ -780,6 +786,7 @@ export const DEFAULT_SETTINGS: GoodObsidianSettings = {
   barrelButton: "erase",
   stylusButtonClick: "pen-menu",
   penCursor: "ink",
+  penHoverCursor: false,
   straightHighlighter: true,
   highlighterSnapText: true,
   onlyStylusMode: false,
@@ -950,6 +957,11 @@ export interface PenPreferences {
    * the page (a phone or tablet whose pen hover the page does not draw).
    */
   cursor: PenCursorStyle | null;
+  /**
+   * {@link GoodObsidianSettings.penHoverCursor}; null where it is not offered
+   * (anywhere but Android).
+   */
+  hoverCursor: boolean | null;
 }
 
 /**
@@ -1060,6 +1072,7 @@ export function penPreferencesOf(
     | "straightHighlighter"
     | "highlighterSnapText"
     | "penCursor"
+    | "penHoverCursor"
   >,
   platform?: CursorPlatform,
 ): PenPreferences {
@@ -1073,10 +1086,16 @@ export function penPreferencesOf(
     straightHighlighter: settings.straightHighlighter !== false,
     highlighterSnapText: settings.highlighterSnapText !== false,
     cursor:
-      platform?.isMobile && !drawsPenHoverCursor(platform)
+      platform?.isMobile && !drawsPenHoverCursor(platform, settings.penHoverCursor === true)
         ? null
         : penCursorStyleOf(settings.penCursor),
+    hoverCursor: platform?.isAndroidApp === true ? settings.penHoverCursor === true : null,
   };
+}
+
+/** Whether a pen menu change redraws the cursor: its style, the highlighter's tip (the cursor shows it), Android's hover switch. */
+export function changesPenCursor(patch: Partial<PenPreferences>): boolean {
+  return Boolean(patch.cursor || patch.highlighterTip) || patch.hoverCursor != null;
 }
 
 /** Store what the pen's menu changed; what `patch` leaves out stays as it is. */
@@ -1101,6 +1120,7 @@ export function storePenPreferences(
     settings.highlighterSnapText = patch.highlighterSnapText !== false;
   }
   if (patch.cursor) settings.penCursor = penCursorStyleOf(patch.cursor);
+  if (typeof patch.hoverCursor === "boolean") settings.penHoverCursor = patch.hoverCursor;
 }
 
 /** Keep `typed`, the model for `from`, in `memory`, and bring back `next`'s. */

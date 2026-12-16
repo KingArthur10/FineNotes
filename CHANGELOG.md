@@ -11,6 +11,7 @@ extracted from the matching section of this file by `release.yml`.
 ### Added
 
 - **Extensions**: other Obsidian plugins can now work with FineNotes, for example to support a particular tablet. They hear when the pen touches the page and when a stroke is saved, see where the pages are, and can add a section to FineNotes settings; they cannot change your notes.
+- **A cursor under a hovering pen on Android** (Beta): Pen settings, under the pen's chevron, has Draw the cursor under a hovering pen, for e-ink readers such as Boox and Viwoods whose screen shows nothing while the EMR pen hovers. Off at first.
 - **Clean the e-ink screen** (command): while E-ink screen is on, it turns the whole window black and then white for a moment, which clears the ghosts an e-ink screen gathers.
 
 ### Changed

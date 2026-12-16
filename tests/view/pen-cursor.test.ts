@@ -18,6 +18,8 @@ import {
   penCursorStyleFor,
   escapeSvg,
   hoverCursorOffset,
+  hoverFollowsPress,
+  pagePenCursor,
   penCursorStyleOf,
   rimFor,
 } from "../../src/view/pen-cursor";
@@ -277,6 +279,32 @@ describe("the cursor drawn for a hovering pen (FineNotes#266)", () => {
       expect(penCursorStyleFor("ink", android)).toBe("arrow");
       expect(penCursorStyleFor("crosshair", android)).toBe("arrow");
     }
+  });
+
+  it("is drawn on Android only where the setting asks, for e-ink readers that show none", () => {
+    const android = { isLinux: true, isMobile: true, isIosApp: false, isAndroidApp: true };
+    expect(drawsPenHoverCursor(android)).toBe(false);
+    expect(drawsPenHoverCursor(android, true)).toBe(true);
+    expect(penCursorStyleFor("ink", android, false)).toBe("arrow");
+    expect(penCursorStyleFor("crosshair", android, true)).toBe("crosshair");
+    expect(penCursorStyleFor(undefined, android, true)).toBe("ink");
+    // The setting is Android's alone: the iPad draws it anyway, a computer as before.
+    expect(drawsPenHoverCursor({ isLinux: false, isMobile: false }, true)).toBe(false);
+    expect(drawsPenHoverCursor({ isLinux: false, isMobile: true, isIosApp: true }, false)).toBe(
+      true,
+    );
+  });
+
+  it("gives the page its style and the drawn hover cursor together", () => {
+    const android = { isLinux: true, isMobile: true, isAndroidApp: true };
+    expect(pagePenCursor("ink", android, true)).toEqual(["ink", true]);
+    expect(pagePenCursor("ink", android, undefined)).toEqual(["arrow", false]);
+  });
+
+  it("follows a writing pen only on a computer", () => {
+    expect(hoverFollowsPress({ isLinux: true, isMobile: false })).toBe(true);
+    expect(hoverFollowsPress({ isLinux: false, isMobile: true, isIosApp: true })).toBe(false);
+    expect(hoverFollowsPress({ isLinux: true, isMobile: true, isAndroidApp: true })).toBe(false);
   });
 
   it("is drawn on the iPad too, where a hovering Pencil shows nothing (#353)", () => {

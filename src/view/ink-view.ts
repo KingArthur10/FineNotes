@@ -666,7 +666,7 @@ import {
   deskColorOf,
   shownPaperTheme,
 } from "../settings-data";
-import { penCursorStyleFor } from "./pen-cursor";
+import { pagePenCursor } from "./pen-cursor";
 import { english, t, tn } from "../i18n/translate";
 import { errorMessage } from "../util/errors";
 import { writeSystemText } from "./system-clipboard";
@@ -2362,7 +2362,7 @@ export class InkView extends TextFileView {
   }
 
   setPenCursor(style: unknown): void {
-    this.surface?.setPenCursor(penCursorStyleFor(style, Platform));
+    this.surface?.setPenCursor(...pagePenCursor(style, Platform, this.settings.penHoverCursor));
   }
 
   /** Keep the pen in hand for the next notebook, and the next start (FineNotes#24). */
